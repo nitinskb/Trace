@@ -1,0 +1,70 @@
+@using System.Text.Json
+@inject ApiService ApiService
+
+<div class="card flashcard text-center mb-4">
+    <div class="card-body py-5">
+        @if (Content != null)
+        {
+            @if (!showAnswer)
+            {
+                <h3 class="card-title">@Content.Question</h3>
+                <button class="btn btn-primary mt-4" @onclick="() => showAnswer = true">Show Answer</button>
+            }
+            else
+            {
+                <h3 class="card-title text-muted mb-4">@Content.Question</h3>
+                <h2 class="card-text text-success">@Content.Answer</h2>
+                
+                <div class="mt-4">
+                    <p>Did you get it right?</p>
+                    <button class="btn btn-success me-2" @onclick="() => MarkProgress(true)">Yes, I did!</button>
+                    <button class="btn btn-danger" @onclick="() => MarkProgress(false)">Not yet.</button>
+                </div>
+            }
+        }
+        else
+        {
+            <p>Loading material content...</p>
+        }
+    </div>
+</div>
+
+<style>
+    .flashcard {
+        min-height: 300px;
+        transition: transform 0.6s;
+        transform-style: preserve-3d;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        border-radius: 15px;
+    }
+</style>
+
+@code {
+    [Parameter] public StudyMaterial Material { get; set; } = null!;
+    [Parameter] public EventCallback<bool> OnFinished { get; set; }
+
+    private bool showAnswer = false;
+    private FlashcardContent? Content;
+
+    protected override void OnParametersSet()
+    {
+        if (Material != null && !string.IsNullOrEmpty(Material.Content))
+        {
+            Content = JsonSerializer.Deserialize<FlashcardContent>(Material.Content);
+        }
+        showAnswer = false;
+    }
+
+    private async Task MarkProgress(bool success)
+    {
+        // For demo purposes, we'll use UserId = 1
+        await ApiService.UpdateProgressAsync(1, Material.Id, success);
+        await OnFinished.InvokeAsync(success);
+    }
+
+    private class FlashcardContent
+    {
+        public string Question { get; set; } = string.Empty;
+        public string Answer { get; set; } = string.Empty;
+    }
+}

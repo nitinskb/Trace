@@ -1,0 +1,73 @@
+@page "/course/{CourseId:int}"
+@inject ApiService ApiService
+
+<PageTitle>Trace - Study Material</PageTitle>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <a href="/" class="btn btn-outline-secondary">&larr; Back to Dashboard</a>
+        <h2>Study Mode</h2>
+    </div>
+
+    @if (materials == null)
+    {
+        <p>Loading study materials...</p>
+    }
+    else if (!materials.Any())
+    {
+        <div class="alert alert-info">
+            No study materials found for this course. Try generating some with AI!
+        </div>
+    }
+    else if (currentIndex < materials.Count)
+    {
+        <div class="progress mb-4" style="height: 10px;">
+            <div class="progress-bar bg-success" role="progressbar" style="width: @(ProgressPercentage)%" aria-valuenow="@ProgressPercentage" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+
+        <FlashcardComponent Material="materials[currentIndex]" OnFinished="HandleFlashcardFinished" />
+        
+        <div class="text-center text-muted">
+            Card @(currentIndex + 1) of @materials.Count
+        </div>
+    }
+    else
+    {
+        <div class="card text-center py-5">
+            <div class="card-body">
+                <h2 class="text-success mb-3">Session Complete!</h2>
+                <p class="lead">Great job! You've reviewed all materials in this course.</p>
+                <div class="mt-4">
+                    <button class="btn btn-primary btn-lg" @onclick="Restart">Restart Session</button>
+                    <a href="/" class="btn btn-outline-primary btn-lg ms-2">Go Home</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public int CourseId { get; set; }
+    
+    private List<StudyMaterial>? materials;
+    private int currentIndex = 0;
+
+    private int ProgressPercentage => materials != null && materials.Any() 
+        ? (int)((double)currentIndex / materials.Count * 100) 
+        : 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        materials = await ApiService.GetMaterialsAsync(CourseId);
+    }
+
+    private void HandleFlashcardFinished(bool success)
+    {
+        currentIndex++;
+    }
+
+    private void Restart()
+    {
+        currentIndex = 0;
+    }
+}

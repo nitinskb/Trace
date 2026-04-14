@@ -1,0 +1,63 @@
+@page "/review"
+@inject ApiService ApiService
+
+<PageTitle>Trace - Due Reviews</PageTitle>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Due for Review</h1>
+        <a href="/" class="btn btn-outline-secondary">Back to Dashboard</a>
+    </div>
+
+    @if (dueReviews == null)
+    {
+        <p>Loading due reviews...</p>
+    }
+    else if (!dueReviews.Any())
+    {
+        <div class="card text-center py-5">
+            <div class="card-body">
+                <h3 class="text-success">You're all caught up!</h3>
+                <p>No materials are due for review today. Keep it up!</p>
+                <a href="/courses" class="btn btn-primary">Study New Materials</a>
+            </div>
+        </div>
+    }
+    else if (currentIndex < dueReviews.Count)
+    {
+        <div class="alert alert-info py-2 mb-4 d-flex justify-content-between">
+            <span>Reviewing: Spaced Repetition Session</span>
+            <span>@(currentIndex + 1) / @dueReviews.Count</span>
+        </div>
+
+        <FlashcardComponent Material="dueReviews[currentIndex].StudyMaterial" OnFinished="HandleFlashcardFinished" />
+    }
+    else
+    {
+        <div class="card text-center py-5 shadow-sm border-success">
+            <div class="card-body">
+                <h2 class="text-success mb-3">Review Session Complete!</h2>
+                <p class="lead">Great job maintaining your mastery.</p>
+                <div class="mt-4">
+                    <a href="/" class="btn btn-primary btn-lg">Back to Dashboard</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<UserProgress>? dueReviews;
+    private int currentIndex = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // For demo, userId = 1
+        dueReviews = await ApiService.GetDueReviewsAsync(1);
+    }
+
+    private void HandleFlashcardFinished(bool success)
+    {
+        currentIndex++;
+    }
+}

@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Trace.Api/Trace.Api.csproj" />
+  <Project Path="Trace.Shared/Trace.Shared.csproj" />
+  <Project Path="Trace.Web.Client/Trace.Web.Client.csproj" />
+  <Project Path="Trace.Web/Trace.Web.csproj" />
+</Solution>

@@ -1,0 +1,85 @@
+@page "/"
+@inject ApiService ApiService
+
+<PageTitle>Trace - Dashboard</PageTitle>
+
+<div class="container mt-4">
+    <h1>Welcome back, Scholar!</h1>
+    <p class="lead">Track your progress and smarter study for your exams.</p>
+
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Due for Review</h5>
+                    <p class="card-text h2">@dueCount</p>
+                    <a href="/review" class="btn btn-outline-light">Start Review</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Mastery Level</h5>
+                    <p class="card-text h2">@mastery%</p>
+                    <div class="progress">
+                        <div class="progress-bar bg-info" role="progressbar" style="width: @mastery%" aria-valuenow="@mastery" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-info text-white mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Courses Enrolled</h5>
+                    <p class="card-text h2">@coursesCount</p>
+                    <a href="/courses" class="btn btn-outline-light">View All</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-5">
+        <h3>Quick Study</h3>
+        <div class="list-group">
+            @if (courses == null)
+            {
+                <p>Loading courses...</p>
+            }
+            else
+            {
+                @foreach (var course in courses)
+                {
+                    <a href="/course/@course.Id" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h5 class="mb-1">@course.Name</h5>
+                        </div>
+                        <p class="mb-1">@course.Description</p>
+                    </a>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<Course>? courses;
+    private int dueCount = 0;
+    private int mastery = 0;
+    private int coursesCount = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // For demo purposes, we'll use UserId = 1
+        int userId = 1;
+        
+        courses = await ApiService.GetCoursesAsync();
+        coursesCount = courses.Count;
+        
+        var due = await ApiService.GetDueReviewsAsync(userId);
+        dueCount = due.Count;
+        
+        // Mock average mastery
+        mastery = 45; 
+    }
+}
