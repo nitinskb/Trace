@@ -24,7 +24,6 @@ builder.Services.AddScoped<IStudyService, StudyService>();
 builder.Services.AddScoped<IAiStudyService, AiStudyService>();
 
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
 
 builder.Services.AddCors(options =>
 {
@@ -41,8 +40,6 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-app.UseSwagger();
-app.UseSwaggerUI();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -61,7 +58,8 @@ app.UseHttpsRedirection();
 app.UseCors("AllowBlazor");
 app.UseAuthorization();
 app.MapControllers();
-app.MapGet("/", () => "Welcome to the Trace API!").ExcludeFromDescription();
+
+
 
 try
 {
